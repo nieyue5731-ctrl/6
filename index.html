@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="description" content="Terraria Ultra - Aesthetic Edition - A beautiful 2D sandbox game">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#1a1a2e" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛏️</text></svg>" />
+    <title>Terraria Ultra - Aesthetic Edition</title>
+
+    <!-- ═══════════════════ CSS Modules ═══════════════════ -->
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/reset.css" />
+    <link rel="stylesheet" href="css/hud.css" />
+    <link rel="stylesheet" href="css/loading.css" />
+    <link rel="stylesheet" href="css/mobile.css" />
+    <link rel="stylesheet" href="css/overlays.css" />
+    <link rel="stylesheet" href="css/crafting.css" />
+    <link rel="stylesheet" href="css/effects.css" />
+    <link rel="stylesheet" href="css/toast.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/frost-theme.css" />
+    <link rel="stylesheet" href="css/performance.css" />
+
+    <!-- ═══════════════════ Core Infrastructure (must load first) ═══════════════════ -->
+    <script src="js/core/defensive.js"></script>
+</head>
+<body>
+    <!-- ═══════════════════ Loading Screen ═══════════════════ -->
+    <div id="loading" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Loading game">
+        <div class="loading-particles"></div>
+        <div class="loading-content">
+            <h1>Terraria Ultra</h1>
+            <div class="subtitle">Aesthetic Edition</div>
+            <div class="progress">
+                <div class="progress-fill" id="load-progress"></div>
+            </div>
+            <div class="status" id="load-status" aria-live="polite">Initializing...</div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ Game Canvas ═══════════════════ -->
+    <canvas id="game" role="application" aria-label="Game canvas"></canvas>
+
+    <!-- ═══════════════════ Ambient Particles Layer ═══════════════════ -->
+    <div id="ambient-particles" aria-hidden="true"></div>
+
+    <!-- ═══════════════════ Landscape Hint ═══════════════════ -->
+    <div id="rotate-hint" aria-hidden="true">
+        <div class="icon">📱</div>
+        <p>请横屏游玩以获得最佳体验</p>
+    </div>
+
+    <!-- ═══════════════════ Crafting Overlay ═══════════════════ -->
+    <div id="crafting-overlay" aria-hidden="true">
+        <div id="crafting-panel">
+            <div class="close-btn" id="craft-close">✕</div>
+            <div class="craft-list-container">
+                <div class="craft-header"><span>🔨 制造</span></div>
+                <div class="craft-grid" id="craft-grid"></div>
+            </div>
+            <div class="craft-details">
+                <div class="preview-box" id="craft-preview"></div>
+                <div class="item-title" id="craft-title">选择物品</div>
+                <div class="item-desc" id="craft-desc">点击左侧列表查看配方</div>
+                <div class="ingredients-list" id="craft-ingredients"></div>
+                <button class="craft-btn" disabled id="craft-action-btn">制造</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ Inventory Overlay ═══════════════════ -->
+    <div aria-hidden="true" id="inventory-overlay">
+        <div aria-label="背包" id="inventory-panel" role="dialog">
+            <div class="inv-close-btn" id="inv-close" title="关闭 (Esc)">✕</div>
+            <div class="inv-left">
+                <div class="inv-topbar">
+                    <div class="inv-title">🎒 背包</div>
+                    <div class="inv-capacity">
+                        <span class="inv-capacity-text" id="inv-capacity-text">0/36</span>
+                        <div class="inv-capacity-bar"><div class="fill" id="inv-capacity-fill"></div></div>
+                    </div>
+                </div>
+                <div class="inv-section">
+                    <div class="inv-section-label">快捷栏 <span style="opacity:.6">(1-9)</span></div>
+                    <div class="inv-grid" id="inv-hotbar-grid"></div>
+                </div>
+                <div class="inv-section">
+                    <div class="inv-section-label">背包</div>
+                    <div class="inv-grid" id="inv-backpack-grid"></div>
+                </div>
+            </div>
+            <div class="inv-right">
+                <div class="inv-preview-box" id="inv-preview"></div>
+                <div class="inv-item-name" id="inv-item-name">未选择</div>
+                <div class="inv-item-meta" id="inv-item-meta"></div>
+                <div class="inv-item-desc" id="inv-item-desc">点击格子查看，或拖拽/点击交换。</div>
+                <div class="inv-action-row">
+                    <button class="inv-btn primary" id="inv-sort">🧹 整理</button>
+                    <button class="inv-btn" id="inv-to-hotbar">↔ 放入快捷栏</button>
+                    <button class="inv-btn" id="inv-put-back">↩ 放回</button>
+                    <button class="inv-btn danger" id="inv-drop">🗑 丢弃</button>
+                </div>
+                <div class="inv-hints">
+                    <div><kbd>左键</kbd> 拿起/放下　<kbd>右键</kbd> 拆分/放 1 个</div>
+                    <div><kbd>Shift</kbd>+<kbd>点击</kbd> 快速移动　<kbd>B</kbd>/<kbd>I</kbd> 打开背包　<kbd>Esc</kbd> 关闭</div>
+                </div>
+            </div>
+        </div>
+        <div aria-hidden="true" id="inv-held"></div>
+    </div>
+
+    <!-- ═══════════════════ UX Overlays (Pause / Settings / Help / Save Prompt) ═══════════════════ -->
+    <div aria-hidden="true" class="ux-overlay" id="pause-overlay">
+        <div class="ux-panel">
+            <div class="ux-title">
+                <h2>⏸ 已暂停</h2>
+                <button aria-label="关闭" class="ux-close" id="pause-close">✕</button>
+            </div>
+            <div class="ux-grid">
+                <div class="ux-row">
+                    <label><b>提示</b><small>暂停时游戏不会更新；你仍可查看界面并调整设置。</small></label>
+                    <span></span>
+                </div>
+            </div>
+            <div class="ux-actions">
+                <button class="ux-action" id="pause-newworld">🧹 新世界</button>
+                <button class="ux-action" id="pause-save">💾 保存</button>
+                <button class="ux-action" id="pause-fullscreen">🖥 全屏</button>
+                <button class="ux-action primary" id="pause-resume">▶ 继续</button>
+            </div>
+        </div>
+    </div>
+
+    <div aria-hidden="true" class="ux-overlay" id="settings-overlay">
+        <div class="ux-panel">
+            <div class="ux-title">
+                <h2>⚙️ 设置</h2>
+                <button aria-label="关闭" class="ux-close" id="settings-close">✕</button>
+            </div>
+            <div class="ux-grid">
+                <div class="ux-row"><label>画质 / 分辨率倍率<small>降低可显著提升低端设备帧率。</small></label>
+                    <select id="opt-dpr"><option value="1">省电 (1x)</option><option value="1.5">均衡 (1.5x)</option><option value="2">高清 (2x)</option></select></div>
+                <div class="ux-row"><label>粒子效果<small>关闭可减少卡顿与发热。</small></label>
+                    <select id="opt-particles"><option value="1">开启</option><option value="0">关闭</option></select></div>
+                <div class="ux-row"><label>环境特效<small>关闭可减少 DOM 动画压力。</small></label>
+                    <select id="opt-ambient"><option value="1">开启</option><option value="0">关闭</option></select></div>
+                <div class="ux-row"><label>背景墙山脉<span class="ux-tip">关闭可减少背景渲染开销</span></label>
+                    <select id="opt-bgmountains"><option value="1">开启</option><option value="0">关闭</option></select></div>
+                <div class="ux-row"><label>后期画面增强<small>提升氛围感；低端设备可选关闭。</small></label>
+                    <select id="opt-postfx"><option value="2">极致</option><option value="1">轻量</option><option value="0">关闭</option></select></div>
+                <div class="ux-row"><label>小地图<small>不需要时可关闭提升性能。</small></label>
+                    <select id="opt-minimap"><option value="1">开启</option><option value="0">关闭</option></select></div>
+                <div class="ux-row"><label>触控辅助瞄准<small>移动端更容易选中方块。</small></label>
+                    <select id="opt-aimassist"><option value="1">开启</option><option value="0">关闭</option></select></div>
+                <div class="ux-row"><label>震动反馈<small>挖掘/放置时轻微震动。</small></label>
+                    <select id="opt-vibration"><option value="1">开启</option><option value="0">关闭</option></select></div>
+                <div class="ux-row"><label>自动性能调节<small>帧率降低时自动降低特效。</small></label>
+                    <select id="opt-autoquality"><option value="1">开启</option><option value="0">关闭</option></select></div>
+                <div class="ux-row"><label>显示 FPS<small>调试用。</small></label>
+                    <select id="opt-showfps"><option value="0">关闭</option><option value="1">开启</option></select></div>
+                <div class="ux-row"><label>镜头平滑 <span class="ux-val" id="val-camsmooth"></span><small>越大越顺滑。</small></label>
+                    <input id="opt-camsmooth" max="18" min="3" step="1" type="range" /></div>
+                <div class="ux-row"><label>镜头前瞻 <span class="ux-val" id="val-lookahead"></span><small>奔跑时视野更靠前。</small></label>
+                    <input id="opt-lookahead" max="150" min="0" step="5" type="range" /></div>
+                <div class="ux-row"><label>连续放置速度 <span class="ux-val" id="val-placeinterval"></span><small>数值越小越快。</small></label>
+                    <input id="opt-placeinterval" max="160" min="40" step="5" type="range" /></div>
+                <div class="ux-row"><label>触控摇杆尺寸 <span class="ux-val" id="val-joy"></span></label>
+                    <input id="opt-joy" max="190" min="110" step="5" type="range" /></div>
+                <div class="ux-row"><label>触控按键尺寸 <span class="ux-val" id="val-btn"></span></label>
+                    <input id="opt-btn" max="92" min="58" step="2" type="range" /></div>
+                <div class="ux-row"><label>音效音量 <span class="ux-val" id="val-sfx"></span></label>
+                    <input id="opt-sfx" max="100" min="0" step="1" type="range" /></div>
+                <div class="ux-row"><label>减少动态效果<small>减少动画/过渡。</small></label>
+                    <select id="opt-reduce-motion"><option value="0">关闭</option><option value="1">开启</option></select></div>
+            </div>
+            <div class="ux-actions">
+                <button class="ux-action" id="settings-reset">↩ 恢复默认</button>
+                <button class="ux-action" id="settings-clear-save">🗑 删除存档</button>
+                <button class="ux-action primary" id="settings-apply">✅ 应用</button>
+            </div>
+        </div>
+    </div>
+
+    <div aria-hidden="true" class="ux-overlay" id="help-overlay">
+        <div class="ux-panel">
+            <div class="ux-title">
+                <h2>❔ 操作与技巧</h2>
+                <button aria-label="关闭" class="ux-close" id="help-close">✕</button>
+            </div>
+            <div class="ux-grid">
+                <div class="ux-row help-desktop"><label><b>键盘鼠标</b><small><span class="highlight">A/D</span> 移动，<span class="highlight">W/空格</span> 跳跃，<span class="highlight">Shift</span> 冲刺<br/><span class="highlight">左键</span> 挖掘，<span class="highlight">右键</span> 放置，<span class="highlight">1-9</span> 切换物品<br/><span class="highlight">E</span> 工作台，<span class="highlight">Esc</span> 暂停</small></label><span></span></div>
+                <div class="ux-row help-mobile"><label><b>触控</b><small>左下摇杆移动；右下按钮：跳跃/挖掘/放置<br/>屏幕拖动移动准星；摇杆推到底自动冲刺</small></label><span></span></div>
+                <div class="ux-row"><label><b>小地图</b><small>右下角小地图：点击可展开/折叠。</small></label><span></span></div>
+                <div class="ux-row"><label><b>存档</b><small>顶部 💾 手动保存；切后台自动保存。</small></label><span></span></div>
+            </div>
+            <div class="ux-actions">
+                <button class="ux-action" id="help-dontshow">✅ 不再提示</button>
+                <button class="ux-action primary" id="help-ok">知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <div aria-hidden="true" class="ux-overlay" id="save-prompt-overlay">
+        <div class="ux-panel">
+            <div class="ux-title">
+                <h2>🗂 检测到存档</h2>
+                <button aria-label="关闭" class="ux-close" id="save-prompt-close">✕</button>
+            </div>
+            <div class="ux-grid">
+                <div class="ux-row"><label>你想继续上次进度吗？<small>继续：读取存档；新世界：重新生成。</small></label><span></span></div>
+            </div>
+            <div class="ux-actions">
+                <button class="ux-action" id="save-prompt-new">🌱 新世界</button>
+                <button class="ux-action primary" id="save-prompt-continue">▶ 继续</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ Mobile FABs ═══════════════════ -->
+    <button id="btn-craft-toggle" aria-label="打开合成 (E)" aria-keyshortcuts="E">⚒️</button>
+    <button id="btn-bag-toggle" style="position: absolute; top: 60%; right: 10px;" aria-label="打开背包 (B/I)" aria-keyshortcuts="B I">🎒</button>
+
+    <!-- ═══════════════════ HUD Layer ═══════════════════ -->
+    <div id="ui">
+        <div id="top-buttons">
+            <button class="top-btn" id="btn-pause" title="暂停/继续" aria-label="暂停/继续 (Esc/P)" aria-keyshortcuts="Escape P">⏸</button>
+            <button class="top-btn" id="btn-settings" title="设置" aria-label="设置 (O)" aria-keyshortcuts="O">⚙️</button>
+            <button class="top-btn" id="btn-save" title="手动保存" aria-label="保存 (Ctrl+S)" aria-keyshortcuts="Control+S Meta+S">💾</button>
+            <button class="top-btn" id="btn-inventory" title="背包 (B/I)" aria-label="背包 (B/I)" aria-keyshortcuts="B I">🎒</button>
+            <button class="top-btn" id="btn-help" title="帮助/操作" aria-label="帮助/操作 (H)" aria-keyshortcuts="H">❔</button>
+        </div>
+        <div id="toast-container" aria-live="polite"></div>
+        <div id="hotbar"></div>
+        <div aria-hidden="true" class="item-hint" id="item-hint"></div>
+        <div id="stats">
+            <div class="stat-bar"><span class="icon">💖</span><div class="bar"><div class="fill" id="health-fill" style="width:100%"></div><span class="value" id="health-value">100/100</span></div></div>
+            <div class="stat-bar"><span class="icon">💫</span><div class="bar"><div class="fill" id="mana-fill" style="width:100%"></div><span class="value" id="mana-value">50/50</span></div></div>
+        </div>
+        <div id="minimap"><canvas id="minimap-canvas"></canvas></div>
+        <div id="fps" style="position: absolute; top: 70px; right: 100px;">60 FPS</div>
+        <button id="fullscreen-btn" style="position: absolute; top: 50%; right: 10px; transform: translateY(-50%);" aria-label="全屏 (F)" aria-keyshortcuts="F">⛶</button>
+        <div id="time-display" style="position: absolute; top: 70px; right: 15px;"><span id="time-icon">☀️</span> <span id="time-text">12:00</span></div>
+        <div id="info">
+            <span class="highlight">AD</span> 移动 |
+            <span class="highlight">W和空格</span> 跳跃 |
+            <span class="highlight">左键</span> 挖掘 |
+            <span class="highlight">右键</span> 放置 |
+            <span class="highlight">E</span> 工作台 |
+            <span class="highlight">B</span> 背包 |
+            <span class="highlight">1-9</span> 切换
+        </div>
+        <div aria-hidden="true" id="mining-bar">
+            <div class="mb-top">
+                <canvas class="mb-icon" height="18" id="mining-icon" width="18"></canvas>
+                <div class="mb-name" id="mining-name">挖掘中…</div>
+                <div class="mb-percent" id="mining-percent">0%</div>
+            </div>
+            <div class="mb-track"><div class="fill"></div></div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ Mobile Controls ═══════════════════ -->
+    <div id="mobile-controls">
+        <div class="joystick-container" id="joystick">
+            <div class="joystick-base"></div>
+            <div class="joystick-thumb" id="joystick-thumb"></div>
+        </div>
+        <div class="jump-container"><div class="action-btn jump" id="btn-jump">⬆️</div></div>
+        <div class="action-buttons">
+            <div class="action-row">
+                <div class="action-btn mine" id="btn-mine">⛏️</div>
+                <div class="action-btn place" id="btn-place">🧱</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ Crosshair ═══════════════════ -->
+    <div id="crosshair" aria-hidden="true"></div>
+
+    <!-- ═══════════════════ JS Modules (load order matters) ═══════════════════ -->
+
+    <!-- Core: Event utilities & pools -->
+    <script src="js/core/event-utils.js"></script>
+    <script src="js/performance/object-pool.js"></script>
+    <script src="js/performance/vec-pool.js"></script>
+    <script src="js/performance/array-pool.js"></script>
+    <script src="js/performance/memory-manager.js"></script>
+    <script src="js/performance/perf-tracker.js"></script>
+    <script src="js/performance/texture-cache.js"></script>
+
+    <!-- Core: Utilities, DOM tools, constants -->
+    <script src="js/boot/loading.js"></script>
+    <script src="js/core/utils.js"></script>
+    <script src="js/core/dom.js"></script>
+    <script src="js/core/constants.js"></script>
+
+    <!-- Systems -->
+    <script src="js/systems/settings.js"></script>
+    <script src="js/ui/toast.js"></script>
+    <script src="js/systems/fullscreen.js"></script>
+    <script src="js/systems/audio.js"></script>
+    <script src="js/ui/ux-overlays.js"></script>
+
+    <!-- Engine: World generation & rendering -->
+    <script src="js/engine/world-generator.js"></script>
+    <script src="js/engine/renderer.js"></script>
+
+    <!-- Entities -->
+    <script src="js/entities/particle-system.js"></script>
+    <script src="js/entities/dropped-items.js"></script>
+    <script src="js/entities/ambient-particles.js"></script>
+    <script src="js/entities/player.js"></script>
+
+    <!-- Input -->
+    <script src="js/input/touch-controller.js"></script>
+    <script src="js/input/input-manager.js"></script>
+
+    <!-- UI -->
+    <script src="js/ui/crafting-ui.js"></script>
+    <script src="js/systems/quality.js"></script>
+    <script src="js/ui/minimap.js"></script>
+    <script src="js/ui/inventory-ui.js"></script>
+
+    <!-- Game core -->
+    <script src="js/engine/game.js"></script>
+
+    <!-- Systems: Save, Tile Logic, Workers -->
+    <script src="js/systems/save.js"></script>
+    <script src="js/systems/tile-logic-engine.js"></script>
+    <script src="js/workers/world-worker-client.js"></script>
+
+    <!-- Bootstrap -->
+    <script src="js/boot/boot.js"></script>
+    <script src="js/boot/health-check.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+/* === Toast Notifications === */
+#toast-container {
+  position: fixed; left: 50%; bottom: 16px;
+  transform: translateX(-50%); display: flex;
+  flex-direction: column; gap: 10px; z-index: 9999;
+  pointer-events: none;
+}
+.toast {
+  min-width: 180px; max-width: 92vw; padding: 10px 12px;
+  border-radius: 14px; color: rgba(255,255,255,0.92);
+  background: rgba(20,20,38,0.72); border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  opacity: 0; transform: translateY(10px);
+  transition: opacity .18s ease, transform .18s ease; font-size: 14px;
+}
+.toast.show { opacity: 1; transform: translateY(0); }

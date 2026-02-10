@@ -1,0 +1,70 @@
+/* === UX Overlay Panels === */
+.ux-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: auto;
+  contain: layout paint;
+  will-change: opacity;
+}
+.ux-overlay.show { display: flex; }
+.ux-panel {
+  width: min(560px, 92vw);
+  max-height: 85vh;
+  overflow: auto;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(20, 20, 40, 0.92), rgba(12, 12, 28, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 28px;
+}
+.ux-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.ux-title h2 { font-size: 20px; color: var(--gold); letter-spacing: 1px; }
+.ux-close {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+  color: #fff; font-size: 14px; cursor: pointer;
+  display: grid; place-items: center;
+  transition: background .12s ease, transform .12s ease;
+}
+.ux-close:hover { background: rgba(255,255,255,0.15); transform: rotate(90deg); }
+.ux-grid { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+.ux-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;
+  padding: 10px 14px; border-radius: 12px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+}
+.ux-row label { font-size: 13px; color: rgba(255,255,255,0.88); }
+.ux-row label small, .ux-row label .ux-tip { display: block; font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 3px; }
+.ux-row select {
+  min-width: 120px; padding: 6px 10px; border-radius: 10px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+  color: #fff; font-size: 12px; cursor: pointer;
+}
+.ux-row input[type="range"] { width: 120px; }
+.ux-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.ux-action {
+  padding: 10px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.06); color: #fff; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .12s ease; letter-spacing: 0.3px;
+}
+.ux-action:hover { background: rgba(255,255,255,0.10); }
+.ux-action.primary {
+  background: linear-gradient(135deg, rgba(108,92,231,0.55), rgba(253,121,168,0.22));
+  border-color: rgba(162,155,254,0.5);
+}
+
+.ux-val {
+  display: inline-block; margin-left: 6px; padding: 2px 8px;
+  border-radius: 999px; font-size: 12px; color: rgba(255,255,255,0.92);
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.14);
+  vertical-align: middle;
+}
+
+.highlight { color: var(--gold); font-weight: 600; padding: 2px 6px; background: rgba(255,234,167,0.15); border-radius: 4px; }
